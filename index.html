@@ -1,91 +1,2115 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discord HypeSquad Badge Manager</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="./images/logo.png">
-    <link rel="apple-touch-icon" href="./images/logo.png">
-	<meta name="google-site-verification" content="1xWTL9GsVehj53Mtymtb0oI0csOm-fOOo1C4YwpJl0o" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>NEON DASH - Rhythm Platformer</title>
+    <!-- Tải Font Orbitron & Rajdhani cho phong cách Cyberpunk/Neon -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & RESET (Tách thành css/style.css khi đóng gói Android)
+           ========================================================================== */
+        :root {
+            --bg-dark: #070712;
+            --bg-panel: rgba(16, 18, 38, 0.88);
+            --primary: #00f3ff;
+            --secondary: #ff007f;
+            --accent: #ffe600;
+            --success: #00ff66;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --border-glow: rgba(0, 243, 255, 0.4);
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            touch-action: none;
+        }
+
+        /* ==========================================================================
+           2. CANVAS & LAYOUT CONTAINERS
+           ========================================================================== */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ==========================================================================
+           3. UI OVERLAYS & SCREENS
+           ========================================================================== */
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(16, 20, 45, 0.75) 0%, rgba(7, 7, 18, 0.95) 100%);
+            backdrop-filter: blur(6px);
+            z-index: 10;
+            padding: 20px;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.03);
+        }
+
+        /* ==========================================================================
+           4. TYPOGRAPHY & BUTTONS
+           ========================================================================== */
+        .game-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 7vw, 5.2rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #00f3ff 0%, #ffffff 50%, #ff007f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 243, 255, 0.6));
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .game-subtitle {
+            font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+            color: var(--primary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .btn {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            background: linear-gradient(180deg, rgba(25, 32, 68, 0.9) 0%, rgba(12, 16, 36, 0.95) 100%);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px 28px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.25), inset 0 0 10px rgba(0, 243, 255, 0.15);
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover, .btn:active {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6), inset 0 0 15px rgba(0, 243, 255, 0.3);
+            background: linear-gradient(180deg, rgba(0, 243, 255, 0.25) 0%, rgba(16, 22, 48, 0.95) 100%);
+        }
+
+        .btn-play {
+            width: 110px;
+            height: 110px;
+            border-radius: 26px;
+            border-width: 3px;
+            border-color: var(--success);
+            box-shadow: 0 0 30px rgba(0, 255, 102, 0.45), inset 0 0 20px rgba(0, 255, 102, 0.25);
+            background: linear-gradient(135deg, rgba(0, 255, 102, 0.2), rgba(0, 120, 60, 0.4));
+        }
+
+        .btn-play:hover, .btn-play:active {
+            box-shadow: 0 0 45px rgba(0, 255, 102, 0.8);
+            border-color: #ffffff;
+        }
+
+        .btn-secondary {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.25);
+        }
+
+        .btn-accent {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255, 230, 0, 0.25);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .menu-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .menu-icon-btn {
+            width: 74px;
+            height: 74px;
+            border-radius: 18px;
+            flex-direction: column;
+            padding: 8px;
+            gap: 4px;
+            font-size: 0.72rem;
+        }
+
+        /* ==========================================================================
+           5. PANELS & MODALS (LEVELS, SKINS, SETTINGS, GUIDE)
+           ========================================================================== */
+        .panel-box {
+            width: 100%;
+            max-width: 820px;
+            max-height: 86vh;
+            background: var(--bg-panel);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+
+        .panel-body {
+            overflow-y: auto;
+            padding-right: 6px;
+            flex: 1;
+        }
+
+        /* Custom Scrollbar */
+        .panel-body::-webkit-scrollbar { width: 6px; }
+        .panel-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+        .panel-body::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* Level Grid */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .level-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .level-card:hover {
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .level-card.completed {
+            border-color: var(--success);
+        }
+
+        .level-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .level-num {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .level-diff {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .level-name {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Skin Selector */
+        .skin-preview-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .skin-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .skin-item.active {
+            border-color: var(--success);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.5);
+            transform: scale(1.06);
+        }
+
+        .color-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .color-swatch.active {
+            transform: scale(1.2);
+            box-shadow: 0 0 12px #fff;
+        }
+
+        /* Settings */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .setting-label {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            accent-color: var(--primary);
+            width: 150px;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           6. IN-GAME HUD & PRACTICE CONTROLS
+           ========================================================================== */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 14px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #hud.hidden {
+            display: none;
+        }
+
+        .hud-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hud-progress-container {
+            width: min(500px, 60vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hud-progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #hud-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00f3ff, #00ff66);
+        }
+
+        #hud-percent-text {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px #000;
+        }
+
+        .hud-btn {
+            pointer-events: auto;
+            background: rgba(10, 14, 30, 0.75);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        /* Practice Mode Bottom Controls */
+        #practice-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 16px;
+            z-index: 6;
+            pointer-events: auto;
+        }
+
+        #practice-controls.hidden {
+            display: none;
+        }
+
+        .btn-checkpoint {
+            background: rgba(0, 255, 102, 0.25);
+            border: 2px solid #00ff66;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-del-checkpoint {
+            background: rgba(255, 0, 127, 0.25);
+            border: 2px solid #ff007f;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: absolute;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(0, 243, 255, 0.9);
+            color: #050510;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 20px;
+            border-radius: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 50;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .guide-item {
+            background: rgba(255,255,255,0.04);
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .guide-item h4 {
+            font-family: var(--font-display);
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+    </style>
 </head>
-
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Trình quản lý huy hiệu Discord HypeSquad</h1>
-            <p>Dễ dàng quản lý huy hiệu Discord HypeSquad của bạn</p>
-        </div>
 
-        <div class="main-content">
-            <!-- Login Section -->
-            <div id="loginSection" class="token-section">
-                <label for="token">Discord Token:</label>
-                <div class="input-wrapper">
-                    <input type="password" id="token" placeholder="Nhập mã Discord của bạn vào đây..." autocomplete="off">
-                    <button id="toggleToken" class="toggle-btn" title="Hiện/Ẩn Token">👁️</button>
+<div id="game-container">
+    <!-- Canvas chính của trò chơi -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Thông báo nổi (Thay thế alert) -->
+    <div id="toast">Saved!</div>
+
+    <!-- HUD Trong lúc chơi -->
+    <div id="hud" class="hidden">
+        <div class="hud-top-bar">
+            <div style="font-family: var(--font-display); font-size: 0.9rem; color: var(--primary);" id="hud-level-title">
+                LVL 1
+            </div>
+            <div class="hud-progress-container">
+                <div class="hud-progress-track">
+                    <div id="hud-progress-fill"></div>
                 </div>
+                <div id="hud-percent-text">0% | Attempt 1</div>
             </div>
-
-            <!-- Profile Section (Hidden by default) -->
-            <div id="profileSection" class="profile-section hidden">
-                <div class="profile-card">
-                    <img id="userAvatar" src="" alt="Avatar" class="profile-avatar">
-                    <div class="profile-info">
-                        <span class="profile-label">Connected as:</span>
-                        <h3 id="username">User</h3>
-                    </div>
-                    <button id="logoutBtn" class="logout-btn" title="Logout">
-                        ❌
-                    </button>
-                </div>
-            </div>
-
-            <div class="badge-selection">
-                <h3>Select HypeSquad Badge:</h3>
-                <div class="badge-options">
-                    <div class="badge-option" data-house="2">
-                        <div class="badge-icon">
-                            <img src="images/hypesquadbravery.svg" alt="Bravery">
-                        </div>
-                        <span>Bravery</span>
-                    </div>
-                    <div class="badge-option" data-house="3">
-                        <div class="badge-icon">
-                            <img src="images/hypesquadbrilliance.svg" alt="Brilliance">
-                        </div>
-                        <span>Brilliance</span>
-                    </div>
-                    <div class="badge-option" data-house="1">
-                        <div class="badge-icon">
-                            <img src="images/hypesquadbalance.svg" alt="Balance">
-                        </div>
-                        <span>Balance</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="action-buttons">
-                <button id="setBadge" class="action-btn set-btn" disabled>Add Badge</button>
-                <button id="removeBadge" class="action-btn remove-btn">Remove Badge</button>
-            </div>
-
-            <div class="status-section">
-                <div id="status" class="status-message"></div>
-                <div id="loading" class="loading hidden">
-                    <div class="spinner"></div>
-                    <span>Processing...</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>⚠️ <strong>Warning:</strong> Đừng bao giờ chia sẻ tokens Discord của bạn với bất kỳ ai.!</p>
+            <button class="hud-btn" id="btn-pause" aria-label="Pause">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                </svg>
+            </button>
         </div>
     </div>
 
-    <script src="script.js"></script>
-</body>
+    <!-- Nút điều khiển Checkpoint trong Chế độ Luyện tập -->
+    <div id="practice-controls" class="hidden">
+        <button class="btn-checkpoint" id="btn-add-cp">+ CHECKPOINT (Z)</button>
+        <button class="btn-del-checkpoint" id="btn-del-cp">- DEL CP (X)</button>
+    </div>
 
+    <!-- 1. MÀN HÌNH TRANG CHỦ (HOME) -->
+    <div id="screen-home" class="screen">
+        <div class="game-title">NEON DASH</div>
+        <div class="game-subtitle" data-i18n="subtitle">RHYTHM ACTION PLATFORMER</div>
+
+        <div class="menu-actions" style="margin-bottom: 30px;">
+            <!-- Nút Trang phục Cube -->
+            <button class="btn menu-icon-btn btn-accent" id="nav-skins">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <rect x="7" y="8" width="3" height="3" fill="currentColor"/>
+                    <rect x="14" y="8" width="3" height="3" fill="currentColor"/>
+                    <path d="M8 15h8" stroke-linecap="round"/>
+                </svg>
+                <span data-i18n="cube">CUBE</span>
+            </button>
+
+            <!-- Nút Play chính -->
+            <button class="btn btn-play" id="nav-play" aria-label="Play">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6,4 20,12 6,20"/>
+                </svg>
+            </button>
+
+            <!-- Nút Cài đặt -->
+            <button class="btn menu-icon-btn btn-secondary" id="nav-settings">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span data-i18n="settings">SETTINGS</span>
+            </button>
+        </div>
+
+        <div class="menu-actions">
+            <button class="btn btn-sm" id="nav-guide">
+                <span data-i18n="guide">HOW TO PLAY</span>
+            </button>
+            <button class="btn btn-sm btn-accent" id="btn-lang-quick">
+                🌐 <span id="lang-label">TIẾNG VIỆT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. MÀN HÌNH CHỌN 15 MÀN CHƠI -->
+    <div id="screen-levels" class="screen hidden">
+        <div class="panel-box">
+            <div class="panel-header">
+                <div class="panel-title" data-i18n="select_level">SELECT LEVEL (15 STAGES)</div>
+                <button class="btn btn-sm btn-secondary" id="close-levels" data-i18n="back">BACK</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <span style="color: var(--text-muted); font-size: 0.95rem;" data-i18n="choose_mode_hint">Chọn màn chơi và chế độ:</span>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-sm" id="mode-normal-btn" style="border-color: var(--success); background: rgba(0,255,102,0.2);">
+                        ▶ <span data-i18n="normal_mode">NORMAL</span>
+                    </button>
+                    <button class="btn btn-sm" id="mode-practice-btn">
+                        💎 <span data-i18n="practice_mode">PRACTICE</span>
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="level-grid" id="level-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MÀN HÌNH TRANG PHỤC CUBE -->
+    <div id="screen-skins" class="screen hidden">
+        <div class="panel-box">
+            <div class="panel-header">
+                <div class="panel-title" data-i18n="customize_cube">CUSTOMIZE CUBE</div>
+                <button class="btn btn-sm btn-secondary" id="close-skins" data-i18n="back">BACK</button>
+            </div>
+            <div class="panel-body">
+                <div class="skin-preview-area">
+                    <canvas id="skinPreviewCanvas" width="110" height="110" style="width:110px; height:110px;"></canvas>
+                    <div style="margin-top: 8px; color: var(--primary); font-weight: 700;" data-i18n="preview">LIVE PREVIEW</div>
+                </div>
+
+                <h4 style="margin-bottom: 10px; color: var(--accent);" data-i18n="cube_shape">1. CHỌN HÌNH DÁNG (8 MẪU)</h4>
+                <div class="skin-grid" id="skin-grid"></div>
+
+                <h4 style="margin-bottom: 10px; color: var(--accent);" data-i18n="primary_color">2. MÀU CHÍNH (PRIMARY COLOR)</h4>
+                <div class="color-row" id="primary-colors"></div>
+
+                <h4 style="margin-bottom: 10px; color: var(--accent);" data-i18n="secondary_color">3. MÀU PHỤ (SECONDARY COLOR)</h4>
+                <div class="color-row" id="secondary-colors"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MÀN HÌNH CÀI ĐẶT (SETTINGS) -->
+    <div id="screen-settings" class="screen hidden">
+        <div class="panel-box">
+            <div class="panel-header">
+                <div class="panel-title" data-i18n="settings">SETTINGS</div>
+                <button class="btn btn-sm btn-secondary" id="close-settings" data-i18n="back">BACK</button>
+            </div>
+            <div class="panel-body">
+                <div class="setting-row">
+                    <span class="setting-label" data-i18n="music_vol">Âm lượng Nhạc nền (BGM)</span>
+                    <input type="range" id="set-music" min="0" max="100" value="70">
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" data-i18n="sfx_vol">Âm lượng Hiệu ứng (SFX)</span>
+                    <input type="range" id="set-sfx" min="0" max="100" value="85">
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" data-i18n="auto_cp">Tự động đặt Checkpoint (Practice)</span>
+                    <input type="checkbox" id="set-autocp" checked style="width:22px; height:22px; accent-color: var(--success);">
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" data-i18n="show_particles">Hiệu ứng hạt (Particles 60 FPS)</span>
+                    <input type="checkbox" id="set-particles" checked style="width:22px; height:22px; accent-color: var(--success);">
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" data-i18n="language">Ngôn ngữ / Language</span>
+                    <button class="btn btn-sm" id="btn-lang-setting">VI / EN</button>
+                </div>
+                <div class="setting-row" style="border-bottom: none; margin-top: 16px;">
+                    <span class="setting-label" style="color: #ff4d4d;" data-i18n="reset_data">Xóa toàn bộ tiến trình</span>
+                    <button class="btn btn-sm btn-secondary" id="btn-reset-save" data-i18n="reset_btn">RESET DATA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. MÀN HÌNH HƯỚNG DẪN (GUIDE) -->
+    <div id="screen-guide" class="screen hidden">
+        <div class="panel-box">
+            <div class="panel-header">
+                <div class="panel-title" data-i18n="guide">HOW TO PLAY</div>
+                <button class="btn btn-sm btn-secondary" id="close-guide" data-i18n="back">BACK</button>
+            </div>
+            <div class="panel-body" id="guide-content"></div>
+        </div>
+    </div>
+
+    <!-- 6. MÀN HÌNH TẠM DỪNG (PAUSE) -->
+    <div id="screen-pause" class="screen hidden">
+        <div class="panel-box" style="max-width: 440px; text-align: center;">
+            <div class="panel-title" style="margin-bottom: 20px;" data-i18n="paused">GAME PAUSED</div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <button class="btn" id="btn-resume" style="border-color: var(--success);">▶ <span data-i18n="resume">RESUME</span></button>
+                <button class="btn" id="btn-restart">↻ <span data-i18n="restart">RESTART</span></button>
+                <button class="btn btn-accent" id="btn-toggle-practice">💎 <span data-i18n="switch_practice">SWITCH PRACTICE/NORMAL</span></button>
+                <button class="btn btn-secondary" id="btn-quit">🏠 <span data-i18n="main_menu">MAIN MENU</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. MÀN HÌNH HOÀN THÀNH MÀN CHƠI (LEVEL COMPLETE) -->
+    <div id="screen-complete" class="screen hidden">
+        <div class="panel-box" style="max-width: 480px; text-align: center;">
+            <div class="game-title" style="font-size: 2.2rem; margin-bottom: 10px;" data-i18n="level_complete">LEVEL COMPLETE!</div>
+            <p id="complete-stats" style="font-size: 1.2rem; color: var(--accent); margin-bottom: 24px;">Attempts: 1 | Mode: Normal</p>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <button class="btn" id="btn-next-level" style="border-color: var(--success);">⏭ <span data-i18n="next_level">NEXT LEVEL</span></button>
+                <button class="btn" id="btn-replay-level">↻ <span data-i18n="replay">REPLAY</span></button>
+                <button class="btn btn-secondary" id="btn-complete-menu">🏠 <span data-i18n="main_menu">MAIN MENU</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * NEON DASH - COMPLETE RHYTHM PLATFORMER ENGINE (60 FPS FIXED TIMESTEP)
+ * Kiến trúc Modular: AudioEngine, I18n, SaveManager, LevelGenerator, Physics, Renderer
+ * ============================================================================
+ */
+
+/* ----------------------------------------------------------------------------
+ * MODULE 1: ĐA NGÔN NGỮ (I18N - TIẾNG VIỆT & ENGLISH)
+ * ---------------------------------------------------------------------------- */
+const I18N = {
+    vi: {
+        subtitle: "TRÒ CHƠI ĐI CẢNH THEO NHỊP ĐIỆU",
+        cube: "TRANG PHỤC",
+        settings: "CÀI ĐẶT",
+        guide: "HƯỚNG DẪN",
+        select_level: "CHỌN MÀN CHƠI (15 MÀN)",
+        back: "QUAY LẠI",
+        choose_mode_hint: "Chọn chế độ trước khi vào màn:",
+        normal_mode: "CHẾ ĐỘ THƯỜNG",
+        practice_mode: "LUYỆN TẬP (CHECKPOINT)",
+        customize_cube: "TÙY CHỈNH KHỐI CUBE",
+        preview: "XEM TRƯỚC TRỰC TIẾP",
+        cube_shape: "1. CHỌN HÌNH DÁNG (8 MẪU)",
+        primary_color: "2. MÀU CHÍNH",
+        secondary_color: "3. MÀU PHỤ",
+        music_vol: "Âm lượng Nhạc nền",
+        sfx_vol: "Âm lượng Hiệu ứng",
+        auto_cp: "Tự động đặt Checkpoint (Luyện tập)",
+        show_particles: "Hiệu ứng hạt (60 FPS)",
+        language: "Ngôn ngữ / Language",
+        reset_data: "Xóa dữ liệu đã lưu",
+        reset_btn: "XÓA TIẾN TRÌNH",
+        paused: "TẠM DỪNG",
+        resume: "TIẾP TỤC",
+        restart: "CHƠI LẠI",
+        switch_practice: "ĐỔI CHẾ ĐỘ THƯỜNG / LUYỆN TẬP",
+        main_menu: "TRANG CHỦ",
+        level_complete: "HOÀN THÀNH MÀN CHƠI!",
+        next_level: "MÀN TIẾP THEO",
+        replay: "CHƠI LẠI",
+        attempt: "Lần thử",
+        saved_msg: "Đã lưu cài đặt!",
+        reset_msg: "Đã đặt lại toàn bộ dữ liệu!",
+        cp_added: "Đã đặt Checkpoint!",
+        cp_removed: "Đã xóa Checkpoint!",
+        guide_html: `
+            <div class="guide-item">
+                <h4>1. Điều khiển cơ bản (PC & Mobile)</h4>
+                <p>• <b>Nhảy / Giữ để nhảy liên tục:</b> Chạm màn hình (Mobile) hoặc nhấn <b>Space / Mũi tên Lên / Click chuột</b> (PC).</p>
+            </div>
+            <div class="guide-item">
+                <h4>2. Chướng ngại vật & Vật phẩm</h4>
+                <p>• <b>Gai nhọn (Spikes):</b> Va chạm sẽ nổ tung và quay lại từ đầu (hoặc Checkpoint).</p>
+                <p>• <b>Bục nhảy (Jump Pad - Vàng):</b> Tự động hất tung nhân vật lên cao.</p>
+                <p>• <b>Vòng nhảy (Jump Orb - Vàng/Hồng):</b> Chạm/Nhấn khi đang bay qua vòng để nhảy tiếp trên không.</p>
+            </div>
+            <div class="guide-item">
+                <h4>3. Cổng dịch chuyển (Portals)</h4>
+                <p>• <b>Cổng Trọng Lực (Xanh dương / Vàng):</b> Đảo ngược trọng lực, nhân vật chạy trên trần nhà!</p>
+                <p>• <b>Cổng Tốc Độ (Cam / Xanh lá):</b> Thay đổi tốc độ chạy nhanh hơn hoặc chậm lại.</p>
+                <p>• <b>Cổng Phi Thuyền (Hồng - Ship Mode):</b> Giữ để bay lên, thả để hạ xuống!</p>
+            </div>
+            <div class="guide-item">
+                <h4>4. Chế độ Luyện tập (Practice Mode)</h4>
+                <p>• Hệ thống tự động đặt viên kim cương <b>Checkpoint</b> hoặc bạn có thể nhấn nút <b>+ CHECKPOINT (Phím Z)</b> để lưu vị trí bất kỳ.</p>
+            </div>
+        `
+    },
+    en: {
+        subtitle: "RHYTHM ACTION PLATFORMER",
+        cube: "CUBE",
+        settings: "SETTINGS",
+        guide: "HOW TO PLAY",
+        select_level: "SELECT LEVEL (15 STAGES)",
+        back: "BACK",
+        choose_mode_hint: "Select mode before starting:",
+        normal_mode: "NORMAL MODE",
+        practice_mode: "PRACTICE (CHECKPOINT)",
+        customize_cube: "CUSTOMIZE CUBE",
+        preview: "LIVE PREVIEW",
+        cube_shape: "1. SELECT SHAPE (8 STYLES)",
+        primary_color: "2. PRIMARY COLOR",
+        secondary_color: "3. SECONDARY COLOR",
+        music_vol: "Music Volume (BGM)",
+        sfx_vol: "SFX Volume",
+        auto_cp: "Auto Checkpoint (Practice)",
+        show_particles: "Particle Effects (60 FPS)",
+        language: "Language / Ngôn ngữ",
+        reset_data: "Reset All Progress",
+        reset_btn: "RESET DATA",
+        paused: "GAME PAUSED",
+        resume: "RESUME",
+        restart: "RESTART",
+        switch_practice: "TOGGLE NORMAL / PRACTICE",
+        main_menu: "MAIN MENU",
+        level_complete: "LEVEL COMPLETE!",
+        next_level: "NEXT LEVEL",
+        replay: "REPLAY",
+        attempt: "Attempt",
+        saved_msg: "Settings Saved!",
+        reset_msg: "All progress reset!",
+        cp_added: "Checkpoint Placed!",
+        cp_removed: "Checkpoint Removed!",
+        guide_html: `
+            <div class="guide-item">
+                <h4>1. Basic Controls (PC & Mobile)</h4>
+                <p>• <b>Jump / Hold to auto-jump:</b> Tap screen (Mobile) or press <b>Space / Up Arrow / Left Click</b> (PC).</p>
+            </div>
+            <div class="guide-item">
+                <h4>2. Obstacles & Interactive Pads</h4>
+                <p>• <b>Spikes:</b> Instant crash on contact.</p>
+                <p>• <b>Jump Pad (Yellow):</b> Launches your cube high automatically.</p>
+                <p>• <b>Jump Orb (Yellow/Pink):</b> Tap/Click while mid-air inside the ring to trigger a mid-air jump.</p>
+            </div>
+            <div class="guide-item">
+                <h4>3. Portals</h4>
+                <p>• <b>Gravity Portal (Blue / Yellow):</b> Flips gravity upside down!</p>
+                <p>• <b>Speed Portal (Orange / Green):</b> Increases or decreases movement speed.</p>
+                <p>• <b>Ship Portal (Pink):</b> Hold to fly up, release to fall down!</p>
+            </div>
+            <div class="guide-item">
+                <h4>4. Practice Mode</h4>
+                <p>• Automatically places diamond <b>Checkpoints</b> or press <b>+ CHECKPOINT (Key Z)</b> manually.</p>
+            </div>
+        `
+    }
+};
+
+/* ----------------------------------------------------------------------------
+ * MODULE 2: QUẢN LÝ LƯU TRỮ (LOCALSTORAGE & OFFLINE SUPPORT)
+ * ---------------------------------------------------------------------------- */
+const STORAGE_KEY = 'neondash_save_v1';
+const DefaultSave = {
+    lang: 'vi',
+    musicVol: 0.7,
+    sfxVol: 0.85,
+    autoCp: true,
+    particles: true,
+    skinId: 0,
+    primaryColor: '#00f3ff',
+    secondaryColor: '#ffe600',
+    levels: Array.from({ length: 15 }, () => ({ normalBest: 0, practiceBest: 0, completed: false }))
+};
+
+let SaveData = JSON.parse(JSON.stringify(DefaultSave));
+
+function loadSave() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            SaveData = { ...DefaultSave, ...parsed };
+            if (!SaveData.levels || SaveData.levels.length < 15) {
+                SaveData.levels = DefaultSave.levels;
+            }
+        }
+    } catch (e) {
+        console.warn('LocalStorage unavailable:', e);
+    }
+}
+
+function writeSave() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SaveData));
+    } catch (e) {
+        console.warn('Save failed:', e);
+    }
+}
+
+/* ----------------------------------------------------------------------------
+ * MODULE 3: BỘ TỔNG HỢP ÂM THANH WEB AUDIO API (0 FILE NGOÀI - HOẠT ĐỘNG OFFLINE)
+ * ---------------------------------------------------------------------------- */
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.bgmTimer = null;
+        this.step = 0;
+        this.isPlayingMusic = false;
+        this.currentBpm = 128;
+        this.currentRoot = 110; // A2
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, type, duration, vol, slideFreq = null) {
+        if (!this.ctx || SaveData.sfxVol <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+        gain.gain.setValueAtTime(vol * SaveData.sfxVol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    sfxJump() {
+        this.init();
+        this.playTone(260, 'square', 0.14, 0.25, 580);
+    }
+
+    sfxOrb() {
+        this.init();
+        this.playTone(440, 'sine', 0.18, 0.35, 880);
+    }
+
+    sfxPortal() {
+        this.init();
+        this.playTone(300, 'triangle', 0.28, 0.35, 900);
+    }
+
+    sfxCrash() {
+        this.init();
+        this.playTone(150, 'sawtooth', 0.35, 0.45, 35);
+    }
+
+    sfxWin() {
+        this.init();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.35), idx * 90);
+        });
+    }
+
+    startMusic(bpm = 128, rootFreq = 110) {
+        this.init();
+        this.stopMusic();
+        this.currentBpm = bpm;
+        this.currentRoot = rootFreq;
+        this.step = 0;
+        this.isPlayingMusic = true;
+
+        const sixteenthMs = (60 / bpm / 4) * 1000;
+        const scale = [1, 1.189, 1.334, 1.498, 1.781, 2]; // Minor Pentatonic
+
+        this.bgmTimer = setInterval(() => {
+            if (!this.isPlayingMusic || !this.ctx || SaveData.musicVol <= 0) return;
+            const now = this.ctx.currentTime;
+            const s = this.step % 16;
+
+            // Kick drum mỗi 4 nhịp (4/4)
+            if (s % 4 === 0) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(135, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+                gain.gain.setValueAtTime(0.45 * SaveData.musicVol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+
+            // Bassline Synth
+            if (s % 2 === 0) {
+                const noteMult = scale[(s / 2) % scale.length];
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(this.currentRoot * noteMult, now);
+                gain.gain.setValueAtTime(0.16 * SaveData.musicVol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            // Arpeggio Lead
+            if (s % 2 === 1) {
+                const arpMult = scale[(this.step * 3) % scale.length] * 2;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(this.currentRoot * arpMult, now);
+                gain.gain.setValueAtTime(0.08 * SaveData.musicVol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.11);
+            }
+
+            this.step++;
+        }, sixteenthMs);
+    }
+
+    stopMusic() {
+        this.isPlayingMusic = false;
+        if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+        }
+    }
+}
+
+const AudioSys = new SoundEngine();
+
+/* ----------------------------------------------------------------------------
+ * MODULE 4: DỮ LIỆU 15 MÀN CHƠI ĐA DẠNG & ĐỒNG BỘ NHỊP ĐIỆU
+ * ---------------------------------------------------------------------------- */
+const LEVELS_CONFIG = [
+    { id: 1, name: "Neon Awakening", diff: "Easy", bpm: 120, root: 110, speed: 420, bg: "#0a1128", accent: "#00f3ff", seed: 101, length: 95 },
+    { id: 2, name: "Cyber Pulse", diff: "Easy", bpm: 124, root: 116.5, speed: 440, bg: "#120a2a", accent: "#00ff66", seed: 202, length: 105 },
+    { id: 3, name: "Solaris Beat", diff: "Normal", bpm: 128, root: 123.4, speed: 460, bg: "#1e0c24", accent: "#ffe600", seed: 303, length: 115 },
+    { id: 4, name: "Gravity Shift", diff: "Normal", bpm: 130, root: 130.8, speed: 470, bg: "#081c24", accent: "#ff007f", seed: 404, length: 120, hasGravity: true },
+    { id: 5, name: "Aero Glide", diff: "Normal", bpm: 132, root: 138.6, speed: 480, bg: "#141829", accent: "#38bdf8", seed: 505, length: 125, hasShip: true },
+    { id: 6, name: "Voltage Rush", diff: "Hard", bpm: 136, root: 146.8, speed: 500, bg: "#22091c", accent: "#f97316", seed: 606, length: 135, hasGravity: true },
+    { id: 7, name: "Orbital Matrix", diff: "Hard", bpm: 138, root: 155.5, speed: 510, bg: "#091e1a", accent: "#a855f7", seed: 707, length: 140, hasShip: true },
+    { id: 8, name: "Hyperdrive", diff: "Hard", bpm: 140, root: 164.8, speed: 525, bg: "#1c1008", accent: "#facc15", seed: 808, length: 145, hasSpeed: true },
+    { id: 9, name: "Quantum Leap", diff: "Harder", bpm: 142, root: 174.6, speed: 535, bg: "#0d0826", accent: "#ec4899", seed: 909, length: 150, hasGravity: true, hasShip: true },
+    { id: 10, name: "Synthwave Storm", diff: "Harder", bpm: 145, root: 185.0, speed: 545, bg: "#240814", accent: "#22d3ee", seed: 1010, length: 155, hasSpeed: true },
+    { id: 11, name: "Zero-G Vortex", diff: "Harder", bpm: 148, root: 196.0, speed: 555, bg: "#071921", accent: "#4ade80", seed: 1111, length: 160, hasGravity: true },
+    { id: 12, name: "Starlight Flight", diff: "Insane", bpm: 150, root: 207.6, speed: 565, bg: "#190726", accent: "#fb7185", seed: 1212, length: 165, hasShip: true, hasSpeed: true },
+    { id: 13, name: "Chronos Core", diff: "Insane", bpm: 152, root: 220.0, speed: 575, bg: "#211505", accent: "#34d399", seed: 1313, length: 170, hasGravity: true, hasSpeed: true },
+    { id: 14, name: "Omega Singularity", diff: "Demon", bpm: 156, root: 233.1, speed: 590, bg: "#260505", accent: "#f43f5e", seed: 1414, length: 180, hasGravity: true, hasShip: true, hasSpeed: true },
+    { id: 15, name: "Infinity Horizon", diff: "Demon", bpm: 160, root: 246.9, speed: 610, bg: "#050510", accent: "#00f3ff", seed: 1515, length: 195, hasGravity: true, hasShip: true, hasSpeed: true }
+];
+
+// Bộ sinh số ngẫu nhiên có hạt giống (Deterministic PRNG) giúp màn chơi cố định & công bằng 100%
+function createSeededRandom(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+    };
+}
+
+/**
+ * Tạo danh sách vật thể cho từng màn chơi dựa trên cấu hình
+ * Đơn vị lưới: 1 TILE = 44px
+ */
+const TILE = 44;
+
+function buildLevelObjects(levelCfg) {
+    const rng = createSeededRandom(levelCfg.seed);
+    const objects = [];
+    const totalCols = levelCfg.length;
+    let col = 14; // Khoảng trống an toàn đầu màn
+
+    let currentMode = 'cube';
+    let currentGrav = 1; // 1 = bình thường, -1 = đảo ngược
+
+    while (col < totalCols - 12) {
+        const pattern = Math.floor(rng() * 8);
+
+        // Chuyển đổi Portal nếu màn chơi hỗ trợ
+        if (col > 25 && rng() < 0.14) {
+            if (levelCfg.hasShip && currentMode === 'cube' && rng() < 0.45) {
+                objects.push({ type: 'portal_ship', x: col * TILE, y: 0, w: TILE, h: TILE * 9 });
+                currentMode = 'ship';
+                col += 5;
+                continue;
+            } else if (currentMode === 'ship') {
+                objects.push({ type: 'portal_cube', x: col * TILE, y: 0, w: TILE, h: TILE * 9 });
+                currentMode = 'cube';
+                currentGrav = 1;
+                col += 5;
+                continue;
+            } else if (levelCfg.hasGravity && currentMode === 'cube') {
+                const nextGrav = currentGrav === 1 ? -1 : 1;
+                objects.push({
+                    type: nextGrav === -1 ? 'portal_grav_up' : 'portal_grav_down',
+                    x: col * TILE, y: 0, w: TILE, h: TILE * 9
+                });
+                currentGrav = nextGrav;
+                col += 5;
+                continue;
+            } else if (levelCfg.hasSpeed) {
+                const fast = rng() < 0.5;
+                objects.push({
+                    type: fast ? 'portal_speed_fast' : 'portal_speed_norm',
+                    x: col * TILE, y: 0, w: TILE, h: TILE * 9
+                });
+                col += 4;
+                continue;
+            }
+        }
+
+        // Chướng ngại vật chế độ Ship (Bay lượn qua khe hở trên/dưới)
+        if (currentMode === 'ship') {
+            const gapCenter = 3 + Math.floor(rng() * 4); // hàng 3 đến 6
+            for (let r = 0; r < 9; r++) {
+                if (Math.abs(r - gapCenter) >= 2) {
+                    objects.push({ type: 'block', x: col * TILE, y: r * TILE, w: TILE, h: TILE });
+                }
+            }
+            col += 5;
+            continue;
+        }
+
+        // Chướng ngại vật chế độ Cube (Đất hoặc Trần nhà tùy trọng lực)
+        const groundRow = currentGrav === 1 ? 8 : 0;
+        const dir = currentGrav; // 1 hướng lên từ sàn, -1 hướng xuống từ trần
+
+        if (pattern === 0) {
+            // 1 Gai đơn
+            objects.push({ type: 'spike', x: col * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            col += 5;
+        } else if (pattern === 1) {
+            // 2 Gai liền nhau
+            objects.push({ type: 'spike', x: col * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            objects.push({ type: 'spike', x: (col + 1) * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            col += 6;
+        } else if (pattern === 2) {
+            // Bậc thang 3 khối
+            objects.push({ type: 'block', x: col * TILE, y: groundRow * TILE, w: TILE, h: TILE });
+            objects.push({ type: 'block', x: (col + 2) * TILE, y: (groundRow - dir) * TILE, w: TILE, h: TILE });
+            objects.push({ type: 'block', x: (col + 4) * TILE, y: (groundRow - dir * 2) * TILE, w: TILE, h: TILE });
+            col += 8;
+        } else if (pattern === 3) {
+            // Bục nhảy vàng (Jump Pad) vượt qua 3 gai
+            objects.push({ type: 'pad', x: col * TILE, y: groundRow * TILE, w: TILE, h: TILE * 0.35, grav: currentGrav });
+            for (let i = 1; i <= 3; i++) {
+                objects.push({ type: 'spike', x: (col + i) * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            }
+            col += 7;
+        } else if (pattern === 4) {
+            // Vòng nhảy trên không (Jump Orb) qua hố gai
+            for (let i = 0; i < 4; i++) {
+                objects.push({ type: 'spike', x: (col + i) * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            }
+            objects.push({
+                type: 'orb',
+                x: (col + 1.5) * TILE,
+                y: (groundRow - dir * 2.2) * TILE,
+                w: TILE * 0.9,
+                h: TILE * 0.9,
+                triggered: false
+            });
+            col += 7;
+        } else if (pattern === 5) {
+            // Khối cao kèm gai trên đỉnh
+            objects.push({ type: 'block', x: col * TILE, y: groundRow * TILE, w: TILE * 2, h: TILE });
+            objects.push({ type: 'spike', x: (col + 2) * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            col += 6;
+        } else {
+            // Nhịp nhảy kép qua khối
+            objects.push({ type: 'block', x: col * TILE, y: groundRow * TILE, w: TILE, h: TILE });
+            objects.push({ type: 'spike', x: (col + 1) * TILE, y: groundRow * TILE, w: TILE, h: TILE, grav: currentGrav });
+            objects.push({ type: 'block', x: (col + 2) * TILE, y: groundRow * TILE, w: TILE, h: TILE });
+            col += 6;
+        }
+    }
+
+    // Cổng về đích (Finish Line)
+    const finishX = totalCols * TILE;
+    objects.push({ type: 'finish', x: finishX, y: 0, w: TILE * 2, h: TILE * 9 });
+
+    return { objects, finishX };
+}
+
+/* ----------------------------------------------------------------------------
+ * MODULE 5: HỆ THỐNG VẬT LÝ, GAMEPLAY & RENDERER (60 FPS)
+ * ---------------------------------------------------------------------------- */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let GameState = {
+    screen: 'home', // home, levels, skins, settings, guide, playing, paused, complete
+    selectedLevelIdx: 0,
+    isPractice: false,
+    attempt: 1,
+    levelData: null,
+    checkpoints: [],
+    autoCpTimer: 0,
+    inputHeld: false,
+    inputJustPressed: false,
+    particles: [],
+    shakeTimer: 0
+};
+
+// Đối tượng người chơi (Cube / Ship)
+const Player = {
+    x: 0,
+    y: 0,
+    vy: 0,
+    size: TILE * 0.88,
+    rotation: 0,
+    onGround: false,
+    gravityDir: 1, // 1: xuống, -1: lên
+    mode: 'cube',  // 'cube' hoặc 'ship'
+    speedMult: 1,
+    dead: false,
+    trail: []
+};
+
+const GRAVITY_FORCE = 2650;
+const JUMP_VELOCITY = -760;
+const PAD_VELOCITY = -1020;
+
+function resetPlayerToStart() {
+    const cfg = LEVELS_CONFIG[GameState.selectedLevelIdx];
+    Player.x = 3 * TILE;
+    Player.y = 8 * TILE - Player.size;
+    Player.vy = 0;
+    Player.rotation = 0;
+    Player.onGround = true;
+    Player.gravityDir = 1;
+    Player.mode = 'cube';
+    Player.speedMult = 1;
+    Player.dead = false;
+    Player.trail = [];
+
+    // Reset trạng thái các vòng Orb
+    if (GameState.levelData) {
+        GameState.levelData.objects.forEach(o => { if (o.type === 'orb') o.triggered = false; });
+    }
+
+    // Nếu đang ở chế độ Luyện tập và có Checkpoint -> hồi sinh tại Checkpoint gần nhất
+    if (GameState.isPractice && GameState.checkpoints.length > 0) {
+        const cp = GameState.checkpoints[GameState.checkpoints.length - 1];
+        Player.x = cp.x;
+        Player.y = cp.y;
+        Player.vy = cp.vy;
+        Player.gravityDir = cp.gravityDir;
+        Player.mode = cp.mode;
+        Player.speedMult = cp.speedMult;
+        Player.rotation = 0;
+    }
+}
+
+function addCheckpoint() {
+    if (!GameState.isPractice || Player.dead) return;
+    GameState.checkpoints.push({
+        x: Player.x,
+        y: Player.y,
+        vy: Player.vy,
+        gravityDir: Player.gravityDir,
+        mode: Player.mode,
+        speedMult: Player.speedMult
+    });
+    spawnParticles(Player.x + Player.size / 2, Player.y + Player.size / 2, '#00ff66', 14);
+    showToast(I18N[SaveData.lang].cp_added);
+}
+
+function removeCheckpoint() {
+    if (!GameState.isPractice || GameState.checkpoints.length === 0) return;
+    GameState.checkpoints.pop();
+    showToast(I18N[SaveData.lang].cp_removed);
+}
+
+function spawnParticles(x, y, color, count = 16) {
+    if (!SaveData.particles) return;
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 320;
+        GameState.particles.push({
+            x, y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 3 + Math.random() * 5,
+            color,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7
+        });
+    }
+}
+
+function startLevel(idx) {
+    GameState.selectedLevelIdx = idx;
+    GameState.attempt = 1;
+    GameState.checkpoints = [];
+    GameState.autoCpTimer = 0;
+    const cfg = LEVELS_CONFIG[idx];
+    GameState.levelData = buildLevelObjects(cfg);
+
+    resetPlayerToStart();
+    switchScreen('playing');
+    document.getElementById('hud-level-title').textContent = `LVL ${cfg.id}: ${cfg.name}`;
+    document.getElementById('practice-controls').classList.toggle('hidden', !GameState.isPractice);
+
+    AudioSys.startMusic(cfg.bpm, cfg.root);
+}
+
+function triggerCrash() {
+    if (Player.dead) return;
+    Player.dead = true;
+    GameState.shakeTimer = 0.25;
+    AudioSys.sfxCrash();
+    spawnParticles(Player.x + Player.size / 2, Player.y + Player.size / 2, SaveData.primaryColor, 28);
+
+    setTimeout(() => {
+        if (GameState.screen === 'playing') {
+            GameState.attempt++;
+            resetPlayerToStart();
+        }
+    }, 550);
+}
+
+function triggerLevelComplete() {
+    AudioSys.stopMusic();
+    AudioSys.sfxWin();
+
+    const lvlSave = SaveData.levels[GameState.selectedLevelIdx];
+    if (GameState.isPractice) {
+        lvlSave.practiceBest = 100;
+    } else {
+        lvlSave.normalBest = 100;
+        lvlSave.completed = true;
+    }
+    writeSave();
+
+    const modeName = GameState.isPractice ? I18N[SaveData.lang].practice_mode : I18N[SaveData.lang].normal_mode;
+    document.getElementById('complete-stats').textContent =
+        `${I18N[SaveData.lang].attempt}: ${GameState.attempt} | ${modeName}`;
+    switchScreen('complete');
+}
+
+/* ----------------------------------------------------------------------------
+ * CẬP NHẬT VẬT LÝ MỖI FRAME (FIXED DT = 1/60s)
+ * ---------------------------------------------------------------------------- */
+function updatePhysics(dt) {
+    // Cập nhật hạt hiệu ứng
+    for (let i = GameState.particles.length - 1; i >= 0; i--) {
+        const p = GameState.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) GameState.particles.splice(i, 1);
+    }
+
+    if (GameState.shakeTimer > 0) GameState.shakeTimer -= dt;
+    if (GameState.screen !== 'playing' || Player.dead) return;
+
+    const cfg = LEVELS_CONFIG[GameState.selectedLevelIdx];
+    const moveSpeed = cfg.speed * Player.speedMult;
+
+    // 1. Di chuyển ngang tự động
+    Player.x += moveSpeed * dt;
+
+    // Lưu vệt đuôi (Trail)
+    Player.trail.push({ x: Player.x + Player.size / 2, y: Player.y + Player.size / 2 });
+    if (Player.trail.length > 14) Player.trail.shift();
+
+    // Tự động đặt Checkpoint trong chế độ Luyện tập
+    if (GameState.isPractice && SaveData.autoCp && Player.onGround) {
+        GameState.autoCpTimer += dt;
+        if (GameState.autoCpTimer >= 2.2) {
+            GameState.autoCpTimer = 0;
+            GameState.checkpoints.push({
+                x: Player.x, y: Player.y, vy: 0,
+                gravityDir: Player.gravityDir, mode: Player.mode, speedMult: Player.speedMult
+            });
+        }
+    }
+
+    // 2. Xử lý điều khiển Nhảy / Bay
+    if (Player.mode === 'cube') {
+        if (GameState.inputHeld && Player.onGround) {
+            Player.vy = JUMP_VELOCITY * Player.gravityDir;
+            Player.onGround = false;
+            AudioSys.sfxJump();
+            spawnParticles(Player.x + Player.size / 2, Player.gravityDir === 1 ? Player.y + Player.size : Player.y, '#ffffff', 6);
+        }
+        Player.vy += GRAVITY_FORCE * Player.gravityDir * dt;
+    } else if (Player.mode === 'ship') {
+        // Chế độ phi thuyền: nhấn giữ bay lên, thả rơi xuống
+        const thrust = GameState.inputHeld ? -1450 : 1150;
+        Player.vy += thrust * dt;
+        Player.vy = Math.max(-520, Math.min(520, Player.vy));
+        Player.rotation = (Player.vy / 520) * 0.45;
+    }
+
+    Player.y += Player.vy * dt;
+    Player.onGround = false;
+
+    // 3. Giới hạn sàn (hàng 9 -> y = 9 * TILE) và trần (y = 0)
+    const floorY = 9 * TILE - Player.size;
+    const ceilY = 0;
+
+    if (Player.y >= floorY) {
+        Player.y = floorY;
+        Player.vy = 0;
+        if (Player.gravityDir === 1) Player.onGround = true;
+    } else if (Player.y <= ceilY) {
+        Player.y = ceilY;
+        Player.vy = 0;
+        if (Player.gravityDir === -1) Player.onGround = true;
+    }
+
+    // 4. Kiểm tra va chạm với các vật thể trong màn
+    const padBox = 6; // Hitbox nhân từ hơn một chút để tạo cảm giác chơi mượt
+    const pLeft = Player.x + padBox;
+    const pRight = Player.x + Player.size - padBox;
+    const pTop = Player.y + padBox;
+    const pBottom = Player.y + Player.size - padBox;
+
+    for (const obj of GameState.levelData.objects) {
+        if (obj.x > Player.x + 200 || obj.x + obj.w < Player.x - 100) continue;
+
+        const overlap = pRight > obj.x && pLeft < obj.x + obj.w && pBottom > obj.y && pTop < obj.y + obj.h;
+        if (!overlap) continue;
+
+        if (obj.type === 'finish') {
+            triggerLevelComplete();
+            return;
+        } else if (obj.type === 'spike') {
+            // Hitbox gai thu gọn 25% ở đỉnh để tránh chết oan
+            const sMargin = TILE * 0.24;
+            if (pRight > obj.x + sMargin && pLeft < obj.x + obj.w - sMargin &&
+                pBottom > obj.y + sMargin && pTop < obj.y + obj.h - sMargin) {
+                triggerCrash();
+                return;
+            }
+        } else if (obj.type === 'block') {
+            // Va chạm khối vuông: cho phép đáp lên mặt trên/dưới, đâm ngang thì nổ
+            const prevBottom = (Player.y - Player.vy * dt) + Player.size;
+            const prevTop = (Player.y - Player.vy * dt);
+
+            if (Player.gravityDir === 1 && prevBottom <= obj.y + 12 && Player.vy >= 0) {
+                Player.y = obj.y - Player.size;
+                Player.vy = 0;
+                Player.onGround = true;
+            } else if (Player.gravityDir === -1 && prevTop >= obj.y + obj.h - 12 && Player.vy <= 0) {
+                Player.y = obj.y + obj.h;
+                Player.vy = 0;
+                Player.onGround = true;
+            } else if (Player.mode === 'ship') {
+                triggerCrash();
+                return;
+            } else {
+                triggerCrash();
+                return;
+            }
+        } else if (obj.type === 'pad') {
+            Player.vy = PAD_VELOCITY * Player.gravityDir;
+            Player.onGround = false;
+            AudioSys.sfxOrb();
+            spawnParticles(obj.x + obj.w / 2, obj.y, '#ffe600', 12);
+        } else if (obj.type === 'orb') {
+            if (GameState.inputJustPressed && !obj.triggered) {
+                obj.triggered = true;
+                Player.vy = JUMP_VELOCITY * 1.05 * Player.gravityDir;
+                Player.onGround = false;
+                AudioSys.sfxOrb();
+                spawnParticles(obj.x + obj.w / 2, obj.y + obj.h / 2, '#ffe600', 14);
+            }
+        } else if (obj.type === 'portal_grav_up' && Player.gravityDir !== -1) {
+            Player.gravityDir = -1;
+            AudioSys.sfxPortal();
+        } else if (obj.type === 'portal_grav_down' && Player.gravityDir !== 1) {
+            Player.gravityDir = 1;
+            AudioSys.sfxPortal();
+        } else if (obj.type === 'portal_ship' && Player.mode !== 'ship') {
+            Player.mode = 'ship';
+            Player.gravityDir = 1;
+            AudioSys.sfxPortal();
+        } else if (obj.type === 'portal_cube' && Player.mode !== 'cube') {
+            Player.mode = 'cube';
+            Player.gravityDir = 1;
+            AudioSys.sfxPortal();
+        } else if (obj.type === 'portal_speed_fast' && Player.speedMult !== 1.25) {
+            Player.speedMult = 1.25;
+            AudioSys.sfxPortal();
+        } else if (obj.type === 'portal_speed_norm' && Player.speedMult !== 1.0) {
+            Player.speedMult = 1.0;
+            AudioSys.sfxPortal();
+        }
+    }
+
+    // 5. Xoay khối Cube mượt mà trên không và căn thẳng góc 90 độ khi chạm đất
+    if (Player.mode === 'cube') {
+        if (!Player.onGround) {
+            Player.rotation += 6.8 * Player.gravityDir * dt;
+        } else {
+            const snap = Math.round(Player.rotation / (Math.PI / 2)) * (Math.PI / 2);
+            Player.rotation += (snap - Player.rotation) * 0.35;
+        }
+    }
+
+    // 6. Cập nhật thanh tiến trình & lưu kỷ lục %
+    const pct = Math.min(100, Math.max(0, Math.floor((Player.x / GameState.levelData.finishX) * 100)));
+    document.getElementById('hud-progress-fill').style.width = `${pct}%`;
+    document.getElementById('hud-percent-text').textContent =
+        `${pct}% | ${I18N[SaveData.lang].attempt} ${GameState.attempt}`;
+
+    const lvlSave = SaveData.levels[GameState.selectedLevelIdx];
+    if (GameState.isPractice) {
+        if (pct > lvlSave.practiceBest) { lvlSave.practiceBest = pct; writeSave(); }
+    } else {
+        if (pct > lvlSave.normalBest) { lvlSave.normalBest = pct; writeSave(); }
+    }
+
+    GameState.inputJustPressed = false;
+}
+
+/* ----------------------------------------------------------------------------
+ * HÀM VẼ NHÂN VẬT CUBE (8 TRANG PHỤC ĐỘC ĐÁO)
+ * ---------------------------------------------------------------------------- */
+function drawCubeIcon(targetCtx, size, skinId, c1, c2) {
+    const half = size / 2;
+    targetCtx.fillStyle = c1;
+    targetCtx.fillRect(-half, -half, size, size);
+
+    targetCtx.strokeStyle = '#ffffff';
+    targetCtx.lineWidth = 2.5;
+    targetCtx.strokeRect(-half, -half, size, size);
+
+    targetCtx.fillStyle = c2;
+    const s = size;
+
+    switch (skinId) {
+        case 0: // Classic Bot
+            targetCtx.fillRect(-s * 0.28, -s * 0.22, s * 0.18, s * 0.18);
+            targetCtx.fillRect(s * 0.1, -s * 0.22, s * 0.18, s * 0.18);
+            targetCtx.fillRect(-s * 0.28, s * 0.12, s * 0.56, s * 0.14);
+            break;
+        case 1: // Cyber Visor
+            targetCtx.fillRect(-s * 0.35, -s * 0.18, s * 0.7, s * 0.2);
+            targetCtx.fillStyle = '#050510';
+            targetCtx.fillRect(-s * 0.22, -s * 0.13, s * 0.44, s * 0.1);
+            break;
+        case 2: // Neon Core
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, s * 0.26, 0, Math.PI * 2);
+            targetCtx.fill();
+            break;
+        case 3: // X-Matrix
+            targetCtx.lineWidth = 4;
+            targetCtx.strokeStyle = c2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-s * 0.3, -s * 0.3); targetCtx.lineTo(s * 0.3, s * 0.3);
+            targetCtx.moveTo(s * 0.3, -s * 0.3); targetCtx.lineTo(-s * 0.3, s * 0.3);
+            targetCtx.stroke();
+            break;
+        case 4: // Diamond
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -s * 0.34);
+            targetCtx.lineTo(s * 0.34, 0);
+            targetCtx.lineTo(0, s * 0.34);
+            targetCtx.lineTo(-s * 0.34, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            break;
+        case 5: // Creeper Style
+            targetCtx.fillRect(-s * 0.26, -s * 0.24, s * 0.18, s * 0.18);
+            targetCtx.fillRect(s * 0.08, -s * 0.24, s * 0.18, s * 0.18);
+            targetCtx.fillRect(-s * 0.1, -s * 0.04, s * 0.2, s * 0.24);
+            targetCtx.fillRect(-s * 0.22, s * 0.06, s * 0.12, s * 0.2);
+            targetCtx.fillRect(s * 0.1, s * 0.06, s * 0.12, s * 0.2);
+            break;
+        case 6: // Ninja Mask
+            targetCtx.fillStyle = '#111';
+            targetCtx.fillRect(-half + 2, -s * 0.24, size - 4, s * 0.26);
+            targetCtx.fillStyle = c2;
+            targetCtx.fillRect(-s * 0.26, -s * 0.16, s * 0.18, s * 0.1);
+            targetCtx.fillRect(s * 0.08, -s * 0.16, s * 0.18, s * 0.1);
+            break;
+        case 7: // Crown King
+            targetCtx.beginPath();
+            targetCtx.moveTo(-s * 0.3, s * 0.2);
+            targetCtx.lineTo(-s * 0.3, -s * 0.2);
+            targetCtx.lineTo(-s * 0.12, 0);
+            targetCtx.lineTo(0, -s * 0.25);
+            targetCtx.lineTo(s * 0.12, 0);
+            targetCtx.lineTo(s * 0.3, -s * 0.2);
+            targetCtx.lineTo(s * 0.3, s * 0.2);
+            targetCtx.closePath();
+            targetCtx.fill();
+            break;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+ * RENDERER CHÍNH (RESPONSIVE SCALING CHO MỌI MÀN HÌNH PC & MOBILE)
+ * ---------------------------------------------------------------------------- */
+function renderGame() {
+    const W = canvas.width;
+    const H = canvas.height;
+    const cfg = LEVELS_CONFIG[GameState.selectedLevelIdx];
+
+    // Tính tỷ lệ thu phóng theo chiều cao 11 hàng TILE (9 hàng chơi + 2 hàng nền)
+    const worldHeight = 11 * TILE;
+    const scale = H / worldHeight;
+
+    ctx.save();
+
+    // Hiệu ứng rung camera khi va chạm
+    if (GameState.shakeTimer > 0) {
+        const mag = GameState.shakeTimer * 28;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // 1. Nền Gradient động
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, cfg.bg);
+    bgGrad.addColorStop(1, '#04040a');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Lưới nền Parallax
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.lineWidth = 1;
+    const gridOffset = ((GameState.screen === 'playing' ? Player.x : performance.now() * 0.12) * 0.3 * scale) % (TILE * scale);
+    for (let gx = -gridOffset; gx < W; gx += TILE * scale) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += TILE * scale) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    ctx.scale(scale, scale);
+
+    // Vị trí Camera X
+    const camX = GameState.screen === 'playing'
+        ? Player.x - (W / scale) * 0.25
+        : (performance.now() * 0.18);
+
+    // Dịch chuyển dọc để 9 hàng chơi nằm đẹp ở giữa
+    const offsetY = TILE * 0.8;
+    ctx.translate(-camX, offsetY);
+
+    // 2. Vẽ Sàn & Trần Neon
+    const viewW = W / scale;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillRect(camX, 9 * TILE, viewW + 100, TILE * 2);
+    ctx.fillRect(camX, -TILE * 2, viewW + 100, TILE * 2);
+
+    ctx.strokeStyle = cfg.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(camX, 9 * TILE); ctx.lineTo(camX + viewW + 100, 9 * TILE);
+    ctx.moveTo(camX, 0); ctx.lineTo(camX + viewW + 100, 0);
+    ctx.stroke();
+
+    // Nếu đang ở màn hình Home -> Vẽ demo nhân vật tự chạy nhẹ nhàng
+    if (GameState.screen !== 'playing' && GameState.screen !== 'paused' && GameState.screen !== 'complete') {
+        const demoX = camX + viewW * 0.25;
+        const demoY = 8 * TILE - Player.size - Math.abs(Math.sin(performance.now() * 0.005)) * 60;
+        ctx.save();
+        ctx.translate(demoX + Player.size / 2, demoY + Player.size / 2);
+        ctx.rotate(performance.now() * 0.004);
+        drawCubeIcon(ctx, Player.size, SaveData.skinId, SaveData.primaryColor, SaveData.secondaryColor);
+        ctx.restore();
+        ctx.restore();
+        return;
+    }
+
+    // 3. Vẽ Vật thể trong Màn chơi
+    if (GameState.levelData) {
+        for (const obj of GameState.levelData.objects) {
+            if (obj.x + obj.w < camX - 50 || obj.x > camX + viewW + 50) continue;
+
+            if (obj.type === 'block') {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+                ctx.strokeStyle = cfg.accent;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obj.x, obj.y, obj.w, obj.h);
+            } else if (obj.type === 'spike') {
+                ctx.fillStyle = '#ff0055';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                if (obj.grav === -1) {
+                    ctx.moveTo(obj.x, obj.y);
+                    ctx.lineTo(obj.x + obj.w, obj.y);
+                    ctx.lineTo(obj.x + obj.w / 2, obj.y + obj.h);
+                } else {
+                    ctx.moveTo(obj.x, obj.y + obj.h);
+                    ctx.lineTo(obj.x + obj.w / 2, obj.y);
+                    ctx.lineTo(obj.x + obj.w, obj.y + obj.h);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (obj.type === 'pad') {
+                ctx.fillStyle = '#ffe600';
+                ctx.fillRect(obj.x + 4, obj.grav === -1 ? obj.y : obj.y + TILE - obj.h, obj.w - 8, obj.h);
+            } else if (obj.type === 'orb') {
+                ctx.strokeStyle = '#ffe600';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(obj.x + obj.w / 2, obj.y + obj.h / 2, obj.w / 2, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(255, 230, 0, 0.35)';
+                ctx.fill();
+            } else if (obj.type.startsWith('portal_')) {
+                let pColor = '#00f3ff';
+                if (obj.type === 'portal_grav_up') pColor = '#ffe600';
+                if (obj.type === 'portal_ship') pColor = '#ff007f';
+                if (obj.type === 'portal_cube') pColor = '#00ff66';
+                if (obj.type === 'portal_speed_fast') pColor = '#f97316';
+
+                ctx.strokeStyle = pColor;
+                ctx.lineWidth = 4;
+                ctx.strokeRect(obj.x + 8, obj.y + 8, obj.w - 16, obj.h - 16);
+                ctx.fillStyle = pColor + '22';
+                ctx.fillRect(obj.x + 8, obj.y + 8, obj.w - 16, obj.h - 16);
+            } else if (obj.type === 'finish') {
+                const finGrad = ctx.createLinearGradient(obj.x, 0, obj.x + obj.w, 0);
+                finGrad.addColorStop(0, 'rgba(0, 255, 102, 0.1)');
+                finGrad.addColorStop(1, 'rgba(0, 255, 102, 0.85)');
+                ctx.fillStyle = finGrad;
+                ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+            }
+        }
+    }
+
+    // 4. Vẽ các viên kim cương Checkpoint (Practice Mode)
+    if (GameState.isPractice) {
+        for (const cp of GameState.checkpoints) {
+            ctx.fillStyle = '#00ff66';
+            ctx.beginPath();
+            const cx = cp.x + Player.size / 2;
+            const cy = cp.y + Player.size / 2;
+            ctx.moveTo(cx, cy - 12);
+            ctx.lineTo(cx + 10, cy);
+            ctx.lineTo(cx, cy + 12);
+            ctx.lineTo(cx - 10, cy);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+
+    // 5. Vẽ Vệt đuôi & Nhân vật
+    if (!Player.dead) {
+        Player.trail.forEach((pt, idx) => {
+            const alpha = (idx / Player.trail.length) * 0.35;
+            ctx.fillStyle = SaveData.primaryColor;
+            ctx.globalAlpha = alpha;
+            const sz = Player.size * (idx / Player.trail.length) * 0.7;
+            ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.translate(Player.x + Player.size / 2, Player.y + Player.size / 2);
+        ctx.rotate(Player.rotation);
+
+        if (Player.mode === 'ship') {
+            // Vẽ phi thuyền bao quanh Cube
+            ctx.fillStyle = SaveData.secondaryColor;
+            ctx.beginPath();
+            ctx.moveTo(-Player.size * 0.65, Player.size * 0.1);
+            ctx.lineTo(Player.size * 0.75, Player.size * 0.25);
+            ctx.lineTo(-Player.size * 0.45, Player.size * 0.55);
+            ctx.closePath();
+            ctx.fill();
+            drawCubeIcon(ctx, Player.size * 0.65, SaveData.skinId, SaveData.primaryColor, SaveData.secondaryColor);
+        } else {
+            drawCubeIcon(ctx, Player.size, SaveData.skinId, SaveData.primaryColor, SaveData.secondaryColor);
+        }
+        ctx.restore();
+    }
+
+    // 6. Vẽ Hiệu ứng Hạt
+    for (const p of GameState.particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+}
+
+/* ----------------------------------------------------------------------------
+ * MODULE 6: VÒNG LẶP 60 FPS CHUẨN XÁC (FIXED TIMESTEP ACCUMULATOR)
+ * ---------------------------------------------------------------------------- */
+let lastTime = 0;
+let accumulator = 0;
+const FIXED_DT = 1 / 60;
+
+function gameLoop(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    let frameTime = (timestamp - lastTime) / 1000;
+    if (frameTime > 0.1) frameTime = 0.1; // Chống giật lag khi chuyển tab
+    lastTime = timestamp;
+
+    accumulator += frameTime;
+    while (accumulator >= FIXED_DT) {
+        updatePhysics(FIXED_DT);
+        accumulator -= FIXED_DT;
+    }
+
+    renderGame();
+    requestAnimationFrame(gameLoop);
+}
+
+/* ----------------------------------------------------------------------------
+ * MODULE 7: ĐIỀU KHIỂN GIAO DIỆN (UI), SỰ KIỆN PC/MOBILE & KHỞI TẠO
+ * ---------------------------------------------------------------------------- */
+function switchScreen(screenName) {
+    GameState.screen = screenName;
+    document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+    const hud = document.getElementById('hud');
+    const prac = document.getElementById('practice-controls');
+
+    if (screenName === 'playing') {
+        hud.classList.remove('hidden');
+        prac.classList.toggle('hidden', !GameState.isPractice);
+    } else {
+        hud.classList.add('hidden');
+        prac.classList.add('hidden');
+        const target = document.getElementById(`screen-${screenName}`);
+        if (target) target.classList.remove('hidden');
+    }
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function applyLanguage() {
+    const dict = I18N[SaveData.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+    });
+    document.getElementById('lang-label').textContent = SaveData.lang === 'vi' ? 'TIẾNG VIỆT' : 'ENGLISH';
+    document.getElementById('guide-content').innerHTML = dict.guide_html;
+    renderLevelGrid();
+}
+
+function renderLevelGrid() {
+    const grid = document.getElementById('level-grid');
+    grid.innerHTML = '';
+    LEVELS_CONFIG.forEach((lvl, idx) => {
+        const st = SaveData.levels[idx];
+        const pct = GameState.isPractice ? st.practiceBest : st.normalBest;
+        const card = document.createElement('div');
+        card.className = `level-card ${st.completed ? 'completed' : ''}`;
+        card.innerHTML = `
+            <div class="level-top">
+                <span class="level-num">#${lvl.id}</span>
+                <span class="level-diff">${lvl.diff}</span>
+            </div>
+            <div class="level-name">${lvl.name}</div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted);">
+                <span>BPM: ${lvl.bpm}</span>
+                <span style="color:var(--success); font-weight:700;">${pct}%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:${pct}%;"></div>
+            </div>
+        `;
+        card.onclick = () => startLevel(idx);
+        grid.appendChild(card);
+    });
+}
+
+function initSkinSelector() {
+    const grid = document.getElementById('skin-grid');
+    const pRow = document.getElementById('primary-colors');
+    const sRow = document.getElementById('secondary-colors');
+    const colors = ['#00f3ff', '#00ff66', '#ffe600', '#ff007f', '#a855f7', '#f97316', '#ffffff', '#38bdf8'];
+
+    const redrawPreview = () => {
+        const prevCanvas = document.getElementById('skinPreviewCanvas');
+        const pCtx = prevCanvas.getContext('2d');
+        pCtx.clearRect(0, 0, 110, 110);
+        pCtx.save();
+        pCtx.translate(55, 55);
+        drawCubeIcon(pCtx, 74, SaveData.skinId, SaveData.primaryColor, SaveData.secondaryColor);
+        pCtx.restore();
+    };
+
+    // 8 mẫu hình dáng
+    grid.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+        const item = document.createElement('div');
+        item.className = `skin-item ${SaveData.skinId === i ? 'active' : ''}`;
+        const c = document.createElement('canvas');
+        c.width = 48; c.height = 48;
+        const cCtx = c.getContext('2d');
+        cCtx.translate(24, 24);
+        drawCubeIcon(cCtx, 34, i, SaveData.primaryColor, SaveData.secondaryColor);
+        item.appendChild(c);
+        item.onclick = () => {
+            SaveData.skinId = i;
+            writeSave();
+            initSkinSelector();
+        };
+        grid.appendChild(item);
+    }
+
+    // Bảng màu
+    pRow.innerHTML = '';
+    sRow.innerHTML = '';
+    colors.forEach(col => {
+        const sw1 = document.createElement('div');
+        sw1.className = `color-swatch ${SaveData.primaryColor === col ? 'active' : ''}`;
+        sw1.style.backgroundColor = col;
+        sw1.onclick = () => { SaveData.primaryColor = col; writeSave(); initSkinSelector(); };
+        pRow.appendChild(sw1);
+
+        const sw2 = document.createElement('div');
+        sw2.className = `color-swatch ${SaveData.secondaryColor === col ? 'active' : ''}`;
+        sw2.style.backgroundColor = col;
+        sw2.onclick = () => { SaveData.secondaryColor = col; writeSave(); initSkinSelector(); };
+        sRow.appendChild(sw2);
+    });
+
+    redrawPreview();
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+// Xử lý Input chung cho PC & Mobile
+function handlePressStart(e) {
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.level-card') || e.target.closest('.skin-item') || e.target.closest('.color-swatch')) {
+        return;
+    }
+    AudioSys.init();
+    if (GameState.screen === 'playing') {
+        GameState.inputHeld = true;
+        GameState.inputJustPressed = true;
+    }
+}
+
+function handlePressEnd() {
+    GameState.inputHeld = false;
+}
+
+window.addEventListener('mousedown', handlePressStart);
+window.addEventListener('mouseup', handlePressEnd);
+window.addEventListener('touchstart', handlePressStart, { passive: true });
+window.addEventListener('touchend', handlePressEnd);
+
+window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (!GameState.inputHeld) GameState.inputJustPressed = true;
+        GameState.inputHeld = true;
+    } else if (e.code === 'Escape' && GameState.screen === 'playing') {
+        AudioSys.stopMusic();
+        switchScreen('paused');
+    } else if (e.code === 'KeyZ' && GameState.screen === 'playing') {
+        addCheckpoint();
+    } else if (e.code === 'KeyX' && GameState.screen === 'playing') {
+        removeCheckpoint();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        GameState.inputHeld = false;
+    }
+});
+
+// Gắn sự kiện cho các nút điều hướng
+window.onload = function () {
+    loadSave();
+    resizeCanvas();
+    applyLanguage();
+    initSkinSelector();
+
+    // Navigation Home
+    document.getElementById('nav-play').onclick = () => { renderLevelGrid(); switchScreen('levels'); };
+    document.getElementById('nav-skins').onclick = () => { initSkinSelector(); switchScreen('skins'); };
+    document.getElementById('nav-settings').onclick = () => {
+        document.getElementById('set-music').value = SaveData.musicVol * 100;
+        document.getElementById('set-sfx').value = SaveData.sfxVol * 100;
+        document.getElementById('set-autocp').checked = SaveData.autoCp;
+        document.getElementById('set-particles').checked = SaveData.particles;
+        switchScreen('settings');
+    };
+    document.getElementById('nav-guide').onclick = () => switchScreen('guide');
+
+    // Back buttons
+    document.getElementById('close-levels').onclick = () => switchScreen('home');
+    document.getElementById('close-skins').onclick = () => switchScreen('home');
+    document.getElementById('close-settings').onclick = () => switchScreen('home');
+    document.getElementById('close-guide').onclick = () => switchScreen('home');
+
+    // Mode Toggle in Level Select
+    const btnNorm = document.getElementById('mode-normal-btn');
+    const btnPrac = document.getElementById('mode-practice-btn');
+    btnNorm.onclick = () => {
+        GameState.isPractice = false;
+        btnNorm.style.borderColor = 'var(--success)'; btnNorm.style.background = 'rgba(0,255,102,0.2)';
+        btnPrac.style.borderColor = 'var(--primary)'; btnPrac.style.background = '';
+        renderLevelGrid();
+    };
+    btnPrac.onclick = () => {
+        GameState.isPractice = true;
+        btnPrac.style.borderColor = 'var(--success)'; btnPrac.style.background = 'rgba(0,255,102,0.2)';
+        btnNorm.style.borderColor = 'var(--primary)'; btnNorm.style.background = '';
+        renderLevelGrid();
+    };
+
+    // Language toggle
+    const toggleLang = () => {
+        SaveData.lang = SaveData.lang === 'vi' ? 'en' : 'vi';
+        writeSave();
+        applyLanguage();
+    };
+    document.getElementById('btn-lang-quick').onclick = toggleLang;
+    document.getElementById('btn-lang-setting').onclick = toggleLang;
+
+    // Settings inputs
+    document.getElementById('set-music').oninput = (e) => { SaveData.musicVol = e.target.value / 100; writeSave(); };
+    document.getElementById('set-sfx').oninput = (e) => { SaveData.sfxVol = e.target.value / 100; writeSave(); };
+    document.getElementById('set-autocp').onchange = (e) => { SaveData.autoCp = e.target.checked; writeSave(); };
+    document.getElementById('set-particles').onchange = (e) => { SaveData.particles = e.target.checked; writeSave(); };
+    document.getElementById('btn-reset-save').onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        SaveData = JSON.parse(JSON.stringify(DefaultSave));
+        writeSave();
+        applyLanguage();
+        initSkinSelector();
+        showToast(I18N[SaveData.lang].reset_msg);
+    };
+
+    // Pause & In-game Controls
+    document.getElementById('btn-pause').onclick = () => {
+        AudioSys.stopMusic();
+        switchScreen('paused');
+    };
+    document.getElementById('btn-resume').onclick = () => {
+        const cfg = LEVELS_CONFIG[GameState.selectedLevelIdx];
+        AudioSys.startMusic(cfg.bpm, cfg.root);
+        switchScreen('playing');
+    };
+    document.getElementById('btn-restart').onclick = () => {
+        GameState.checkpoints = [];
+        startLevel(GameState.selectedLevelIdx);
+    };
+    document.getElementById('btn-toggle-practice').onclick = () => {
+        GameState.isPractice = !GameState.isPractice;
+        GameState.checkpoints = [];
+        startLevel(GameState.selectedLevelIdx);
+    };
+    document.getElementById('btn-quit').onclick = () => {
+        AudioSys.stopMusic();
+        switchScreen('home');
+    };
+
+    // Practice Checkpoints
+    document.getElementById('btn-add-cp').onclick = addCheckpoint;
+    document.getElementById('btn-del-cp').onclick = removeCheckpoint;
+
+    // Level Complete Controls
+    document.getElementById('btn-next-level').onclick = () => {
+        const nextIdx = (GameState.selectedLevelIdx + 1) % LEVELS_CONFIG.length;
+        startLevel(nextIdx);
+    };
+    document.getElementById('btn-replay-level').onclick = () => startLevel(GameState.selectedLevelIdx);
+    document.getElementById('btn-complete-menu').onclick = () => switchScreen('home');
+
+    // Khởi chạy vòng lặp 60 FPS
+    requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
 </html>
